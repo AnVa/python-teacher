@@ -101,6 +101,12 @@ Check `node --version` (20.9 or newer). If it is missing or too old:
 ### 2. Install Ollama and the model
 
 - **macOS / Windows:** download from [ollama.com/download](https://ollama.com/download) and run it
+- **macOS with [Homebrew](https://brew.sh):**
+  ```bash
+  brew install --cask ollama-app   # the app, with its menu bar icon
+  open -a Ollama                   # start it
+  ```
+  Only the command-line version: `brew install ollama && brew services start ollama`.
 - **Linux:** `curl -fsSL https://ollama.com/install.sh | sh`
 
 If Ollama is already installed, **update it to the latest version first**: an outdated Ollama is the cause of many
@@ -312,8 +318,8 @@ Optional: without any configuration the app uses the defaults. To change somethi
    cp .env.example .env.local        # macOS / Linux
    copy .env.example .env.local      # Windows (cmd)
    ```
-2. Open `.env.local` in any editor and change the values you need. `.env.example` lists every variable; its active
-   lines are the defaults, and the commented ones at the end are optional settings.
+2. Open `.env.local` in any editor and change the values you need. `.env.example` explains the common settings: its
+   active lines are good starting values, and the commented ones at the end are optional. The table below lists all.
 3. Restart `npm run dev` — the file is read only at startup.
 
 `.env.local` is your own file and is git-ignored, so it is never committed. `.env.example` is the committed template.
@@ -420,13 +426,13 @@ meant for one person on their own computer. **Do not expose it publicly.**
 A program can read the Python installation, write to its own temporary folder and use localhost, but not the app's or
 Ollama's ports. The server prints at startup whether the sandbox works. **Without it** the app does not run the model's
 code (its examples and answers go unchecked), and code you run yourself has all your rights. The sandbox limits
-damage; it is not a virtual machine.
+damage; it is not a virtual machine, and on macOS the system's own files stay readable.
 
-**Windows and sound.** Code you start yourself may open windows (Matplotlib, Tkinter, Pygame, Qt, Kivy) on the computer
-that runs the app; they cannot use the clipboard or read your files. On macOS such a program talks to a number of
-system services. On Linux it gets your graphical and sound session, which is weaker: through them a program could watch
-other windows or record sound. The model's code that the app runs by itself never gets either: programs with windows
-are only checked for mistakes, not run. On macOS the system's own files stay readable.
+**Graphical programs and sound.** Code you start yourself may open windows (Matplotlib, Tkinter, Pygame, Qt, Kivy) on
+the computer that runs the app; it still cannot use the clipboard or read your files. On macOS such a program talks to a
+number of system services. On Linux it gets your graphical and sound session, which is weaker: through them a program
+could watch other windows or record sound. The model's code that the app runs by itself never gets either: programs that
+open a window are only checked for mistakes, not run.
 
 To see what a program can and cannot do on your computer, run `npm run check:sandbox`.
 
@@ -643,10 +649,10 @@ instrumentation.ts                startup: creates .venv, unpacks the docs, migr
 ## Development
 
 ```bash
-npm run check      # lint + formatting + import order (Biome)
+npm run check           # lint + formatting + import order (Biome)
+npm run fix             # apply safe fixes
+npx tsc --noEmit        # type check
 npm run check:sandbox   # what code run by the app can and cannot do here
-npm run fix        # apply safe fixes
-npx tsc --noEmit   # type check
 ```
 
 ## Author
