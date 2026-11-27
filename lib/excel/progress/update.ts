@@ -2,8 +2,9 @@ import ExcelJS from "exceljs";
 import { logEvent } from "../../activity-log";
 import { cellNumber, cellText, normalizeStatus } from "../cells";
 import { atomicWriteWorkbook, userProgressPath, withFileLock } from "../io";
+import { META, readMeta } from "../meta";
 import type { TopicProgress } from "../schema";
-import { META_ROW_LEARNING_LANGUAGE, TOPIC_SHEETS } from "../schema";
+import { TOPIC_SHEETS } from "../schema";
 import { hasAspect, mergeAspects, parseAspectList, topicAspects } from "./aspects";
 import { checkCompletionGate } from "./completion-gate";
 import { formatPartScores, mergePartScore, parsePartScores, partScoreValue } from "./part-scores";
@@ -66,8 +67,7 @@ export async function updateProgress(slug: string, updates: ProgressUpdate[]): P
     // in the student's target teaching language — see getUserLanguage()). For any other language the
     // heuristic would just never match and permanently block completion, so it is skipped, falling back
     // to MIN_ATTEMPTS_FOR_COMPLETED alone. Documented as a known limitation in docs/DECISIONS.md.
-    const meta = workbook.getWorksheet("Meta");
-    const learningLanguage = String(meta?.getRow(META_ROW_LEARNING_LANGUAGE).getCell(2).value ?? "English").trim();
+    const learningLanguage = readMeta(workbook, META.learningLanguage) || "English";
     const englishProfile = learningLanguage.toLowerCase() === "english";
 
     for (const [updateIndex, update] of updates.entries()) {

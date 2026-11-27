@@ -109,16 +109,4 @@ export interface TopicProgress {
   rowNumber: number;
 }
 
-// Row numbers on the Meta sheet — must stay in sync with the order of META_FIELD_DEFAULTS above (row 1 is
-// the header, row 2 is the first field, etc).
-export const META_ROW_NAME = 2;
-
-export const META_ROW_CREATED_AT = 3;
-
-export const META_ROW_LEARNING_LANGUAGE = 5;
-
-export const META_ROW_CURRENT_TOPIC = 6;
-
-export const META_ROW_LAST_SESSION = 7;
-
 export const TOPIC_SHEETS: Array<"Topics" | "Libraries"> = ["Topics", "Libraries"];

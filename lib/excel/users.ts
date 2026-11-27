@@ -2,9 +2,8 @@ import fs from "node:fs";
 import fsp from "node:fs/promises";
 import nodePath from "node:path";
 import ExcelJS from "exceljs";
-import { cellText } from "./cells";
 import { atomicWriteWorkbook, TEMPLATE_PATH, USERS_DIR, userProgressPath, userSlugValid, withFileLock } from "./io";
-import { META_ROW_CREATED_AT, META_ROW_CURRENT_TOPIC, META_ROW_LAST_SESSION, META_ROW_LEARNING_LANGUAGE, META_ROW_NAME } from "./schema";
+import { META, readMeta, writeMeta } from "./meta";
 
 export async function listUsers(): Promise<string[]> {
   await fsp.mkdir(USERS_DIR, { recursive: true });
@@ -29,10 +28,9 @@ export async function listUserProfiles(): Promise<UserProfile[]> {
     try {
       const workbook = new ExcelJS.Workbook();
       await workbook.xlsx.readFile(userProgressPath(slug));
-      const meta = workbook.getWorksheet("Meta");
-      const name = (meta ? cellText(meta.getRow(META_ROW_NAME).getCell(2)) : "") || slug;
-      const createdAt = meta ? cellText(meta.getRow(META_ROW_CREATED_AT).getCell(2)) : "";
-      const lastSessionAt = meta ? cellText(meta.getRow(META_ROW_LAST_SESSION).getCell(2)) : "";
+      const name = readMeta(workbook, META.name) || slug;
+      const createdAt = readMeta(workbook, META.createdAt);
+      const lastSessionAt = readMeta(workbook, META.lastSession);
       profiles.push({ slug, name, createdAt, lastSessionAt });
     } catch {
       profiles.push({ slug, name: slug, createdAt: "", lastSessionAt: "" });
@@ -56,9 +54,7 @@ export async function getUserLanguage(slug: string): Promise<string> {
   try {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(userProgressPath(slug));
-    const meta = workbook.getWorksheet("Meta");
-    const value = (meta ? cellText(meta.getRow(META_ROW_LEARNING_LANGUAGE).getCell(2)) : "").trim();
-    return value || "English";
+    return readMeta(workbook, META.learningLanguage) || "English";
   } catch {
     return "English";
   }
@@ -73,16 +69,8 @@ export async function touchLastSession(slug: string, currentTopicId?: string): P
   await withFileLock(filePath, async () => {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(filePath);
-    const meta = workbook.getWorksheet("Meta");
-    if (!meta) return;
-    const row = meta.getRow(META_ROW_LAST_SESSION);
-    if (!row.getCell(1).value) row.getCell(1).value = "Last session"; // older profiles without this row yet
-    row.getCell(2).value = new Date().toISOString();
-    if (currentTopicId) {
-      const topicRow = meta.getRow(META_ROW_CURRENT_TOPIC);
-      if (!topicRow.getCell(1).value) topicRow.getCell(1).value = "Current topic (ID)";
-      topicRow.getCell(2).value = currentTopicId;
-    }
+    writeMeta(workbook, META.lastSession, new Date().toISOString());
+    if (currentTopicId) writeMeta(workbook, META.currentTopic, currentTopicId);
     await atomicWriteWorkbook(workbook, filePath);
   });
 }
@@ -92,7 +80,7 @@ export async function getCurrentTopicId(slug: string): Promise<string> {
   try {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(userProgressPath(slug));
-    return cellText(workbook.getWorksheet("Meta")?.getRow(META_ROW_CURRENT_TOPIC).getCell(2) as ExcelJS.Cell).trim();
+    return readMeta(workbook, META.currentTopic);
   } catch {
     return "";
   }
@@ -118,12 +106,9 @@ export async function createUser(slug: string, displayName: string, learningLang
   await withFileLock(dest, async () => {
     const workbook = new ExcelJS.Workbook();
     await workbook.xlsx.readFile(dest);
-    const meta = workbook.getWorksheet("Meta");
-    if (meta) {
-      meta.getRow(META_ROW_NAME).getCell(2).value = displayName;
-      meta.getRow(META_ROW_CREATED_AT).getCell(2).value = new Date().toISOString().slice(0, 10);
-      if (learningLanguage) meta.getRow(META_ROW_LEARNING_LANGUAGE).getCell(2).value = learningLanguage;
-    }
+    writeMeta(workbook, META.name, displayName);
+    writeMeta(workbook, META.createdAt, new Date().toISOString().slice(0, 10));
+    if (learningLanguage) writeMeta(workbook, META.learningLanguage, learningLanguage);
     await atomicWriteWorkbook(workbook, dest);
   });
 }

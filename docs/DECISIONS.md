@@ -440,6 +440,10 @@ Category, Topic, Subtopic, Level, Prerequisites, Docs URL and Priority (overwrit
 progress columns (also edited by hand, e.g. a topic marked as known): migration never overwrites them, a step may only add to them.
 Version 1 is the baseline (every file as it was before the first release); steps start at version 2.
 
+### Profile settings are found by name
+
+The row numbers used for the `Meta` sheet had drifted from the sheet: the language was written under "Preferred pace", the current topic under "Learning language" and the last session under "Current topic (ID)". The app agreed with itself, but a hand edit of the file changed the wrong setting. Settings are now read and written by the name in the first column (`lib/excel/meta.ts`), and data step 2 moves the values in existing files, after a backup.
+
 ### Missing profiles and concurrent creation
 
 If `/api/progress` returns 404, the lesson page clears the stored profile and returns home instead of running a lesson against a missing file. `createUser()` copies the template with `COPYFILE_EXCL`, so two simultaneous creations of the same name can't both succeed.

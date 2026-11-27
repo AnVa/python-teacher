@@ -1,4 +1,5 @@
 import type ExcelJS from "exceljs";
+import { META, readMeta, writeMeta } from "../meta";
 import { TOPIC_SHEETS } from "../schema";
 
 // One-off changes to the data of users' progress files, in order. migrateUserSchema (migrate.ts) already keeps the STRUCTURE in line with
@@ -20,10 +21,26 @@ export interface SchemaStep {
   apply: (workbook: ExcelJS.Workbook) => void;
 }
 
-export const SCHEMA_STEPS: SchemaStep[] = [];
+// Up to version 1 the app wrote three settings one row above their labels: the language under "Preferred pace", the
+// current topic under "Learning language" and the last session under "Current topic (ID)". Such a file is recognised by
+// a language where the pace belongs.
+function moveShiftedSettings(workbook: ExcelJS.Workbook): void {
+  const language = readMeta(workbook, META.pace);
+  if (!["English", "Spanish", "Russian"].includes(language)) return;
+  const topic = readMeta(workbook, META.learningLanguage);
+  const lastSession = readMeta(workbook, META.currentTopic);
+  writeMeta(workbook, META.pace, "medium");
+  writeMeta(workbook, META.learningLanguage, language);
+  // A profile that never opened a topic still holds the template's defaults there.
+  writeMeta(workbook, META.currentTopic, /^(PY|LIB)-[A-Z0-9]+-\d+$/.test(topic) ? topic : "");
+  writeMeta(workbook, META.lastSession, /^\d{4}-\d{2}-\d{2}T/.test(lastSession) ? lastSession : "");
+}
 
-// Version 1 is the baseline: the format of every file before the first release (while the only user is the author, files are changed
-// by hand/by the assistant instead of by code). Steps start at version 2, after the release.
+export const SCHEMA_STEPS: SchemaStep[] = [
+  { version: 2, description: "profile settings moved next to their labels", apply: moveShiftedSettings },
+];
+
+// Version 1 is the format of the first release; steps start at version 2.
 export const BASELINE_SCHEMA_VERSION = 1;
 export const CURRENT_SCHEMA_VERSION = SCHEMA_STEPS.reduce((max, s) => Math.max(max, s.version), BASELINE_SCHEMA_VERSION);
 export const SCHEMA_VERSION_FIELD = "Schema version";
