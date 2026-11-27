@@ -1,0 +1,456 @@
+@import "tailwindcss";
+
+:root {
+  /* Native controls (radios, checkboxes, scrollbars, drop-downs) follow the theme: without it the empty radio buttons
+     looked selected on the dark background. */
+  color-scheme: light;
+  /* A warm off-white (like an e-reader's "sepia" mode) instead of pure white — easier on the eyes for long
+     reading sessions than #ffffff, which is the whole point of a tutoring app the student stares at. */
+  --background: #fefcf7;
+  --foreground: #1a1816;
+  /* Lighter than the first version (#f6f0de) — a visibly darker beige read as heavy for quiz/exercise
+     cards, which cover a lot of the screen; this stays just barely distinct from --background instead. */
+  --panel-background: #fcf9f0;
+  --border-color: rgba(30, 25, 15, 0.14);
+  --btn-background: rgba(30, 25, 15, 0.05);
+  --btn-border: rgba(30, 25, 15, 0.16);
+  --btn-hover-background: rgba(30, 25, 15, 0.1);
+  /* A warm terracotta accent — fits the "paper" palette above better than a cold blue/indigo would, while
+     still reading as a deliberate, modern brand color rather than a default-template leftover. */
+  --accent: #c2562f;
+  --accent-hover: #a8451f;
+  --accent-foreground: #fff8ef;
+  --card-shadow: 0 1px 2px rgba(30, 25, 15, 0.04), 0 6px 18px rgba(30, 25, 15, 0.07);
+  /* Secondary text (hints, explanations, subtitles). #888 on this background was ~3:1 contrast — too faint for
+     small text; this warm gray reads ~5.5:1 while still clearly secondary to --foreground. */
+  --muted: #6b645a;
+  /* Error text on the light background: a deep red (the old #f77 was a salmon meant for dark backgrounds and
+     was nearly invisible here). */
+  --error: #b42318;
+  --terminal-bg: #0b0b0b;
+  --terminal-fg: #dddddd;
+  --terminal-dim: #666666;
+  --log-success: #4ade80;
+  --log-error: #f87171;
+  --radius: 12px;
+  --radius-sm: 8px;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-accent: var(--accent);
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+/* Dark values, shared by both the automatic (OS-preference) and manual (data-theme) paths below — kept in
+   one place so the two never drift out of sync with each other. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --muted: #9a9ca6;
+    --error: #f77;
+  --terminal-bg: #0b0b0b;
+  --terminal-fg: #dddddd;
+  --terminal-dim: #666666;
+  --log-success: #4ade80;
+  --log-error: #f87171;
+    --background: #11131a;
+    --foreground: #eae7e1;
+    --panel-background: #1b1e27;
+    --border-color: rgba(255, 255, 255, 0.12);
+    --btn-background: rgba(255, 255, 255, 0.06);
+    --btn-border: rgba(255, 255, 255, 0.16);
+    --btn-hover-background: rgba(255, 255, 255, 0.12);
+    --accent: #ef7b4e;
+    --accent-hover: #f5986f;
+    --accent-foreground: #1a1110;
+    --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+  }
+}
+
+/* Manual theme override (see components/ThemeToggle.tsx) — a `data-theme` attribute on <html> always wins
+   over the OS-preference media query above, regardless of source order, because an attribute selector on
+   `:root` is more specific than a bare `:root` selector. Letting the person override the OS-level light/
+   dark preference, rather than only ever following it, is the whole point of a theme toggle. */
+:root[data-theme="light"] {
+  color-scheme: light;
+  --background: #fefcf7;
+  --foreground: #1a1816;
+  --panel-background: #fcf9f0;
+  --border-color: rgba(30, 25, 15, 0.14);
+  --btn-background: rgba(30, 25, 15, 0.05);
+  --btn-border: rgba(30, 25, 15, 0.16);
+  --btn-hover-background: rgba(30, 25, 15, 0.1);
+  --accent: #c2562f;
+  --accent-hover: #a8451f;
+  --accent-foreground: #fff8ef;
+  --card-shadow: 0 1px 2px rgba(30, 25, 15, 0.04), 0 6px 18px rgba(30, 25, 15, 0.07);
+  --muted: #6b645a;
+  --error: #b42318;
+  --terminal-bg: #0b0b0b;
+  --terminal-fg: #dddddd;
+  --terminal-dim: #666666;
+  --log-success: #4ade80;
+  --log-error: #f87171;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #11131a;
+  --foreground: #eae7e1;
+  --panel-background: #1b1e27;
+  --border-color: rgba(255, 255, 255, 0.12);
+  --btn-background: rgba(255, 255, 255, 0.06);
+  --btn-border: rgba(255, 255, 255, 0.16);
+  --btn-hover-background: rgba(255, 255, 255, 0.12);
+  --accent: #ef7b4e;
+  --accent-hover: #f5986f;
+  --accent-foreground: #1a1110;
+  --card-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 8px 24px rgba(0, 0, 0, 0.4);
+  --muted: #9a9ca6;
+  --error: #f77;
+  --terminal-bg: #0b0b0b;
+  --terminal-fg: #dddddd;
+  --terminal-dim: #666666;
+  --log-success: #4ade80;
+  --log-error: #f87171;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), -apple-system, Arial, sans-serif;
+  /* The theme toggle flips --background/--foreground instantly (see ThemeToggle.tsx); without a transition
+     that reads as a jarring hard cut, whereas every other themed surface below already fades smoothly. */
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+@keyframes pt-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+/* Opt-in entrance animation for a page's main content (className="pt-fade-in") — a card/list that just
+   appears with no transition at all reads as an unfinished page; a short, one-time fade+rise is standard
+   "polished app" treatment. `animation-fill-mode: both` holds the initial (opacity: 0) state during the
+   `animation-delay` itself, so a staggered list of cards doesn't flash fully visible before its delay. */
+.pt-fade-in {
+  animation: pt-fade-up 0.45s ease both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pt-fade-in {
+    animation: none;
+  }
+}
+
+a,
+[role="button"],
+label:has(input[type="radio"]),
+label:has(input[type="checkbox"]) {
+  cursor: pointer;
+}
+
+button {
+  font: inherit;
+  font-weight: 500;
+  color: inherit;
+  cursor: pointer;
+  background: var(--btn-background);
+  border: 1px solid var(--btn-border);
+  border-radius: var(--radius-sm);
+  padding: 7px 14px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+  transition: background 0.15s ease, border-color 0.15s ease, transform 0.1s ease, box-shadow 0.15s ease;
+}
+
+/* Quiz option rows are <label>s (they wrap a radio/checkbox input), not real <button>s, so they don't
+   inherit the hover polish above — this gives the same "feels clickable" treatment for the unanswered
+   state (opt in with className="pt-option", only while the question hasn't been checked yet). */
+.pt-option {
+  transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+}
+.pt-option:hover {
+  border-color: var(--accent) !important;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+}
+
+button:hover:not(:disabled) {
+  background: var(--btn-hover-background);
+  border-color: color-mix(in srgb, var(--accent) 45%, var(--btn-border));
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.08);
+}
+
+button:active:not(:disabled) {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* A deliberately rare, high-emphasis variant for the one or two calls-to-action per screen that should
+   stand out from the many plain secondary buttons around them (e.g. "Check" in QuizBlock/ExerciseBlock) —
+   opt in with className="pt-btn-primary" rather than making every button loud. */
+.pt-btn-primary {
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-foreground) !important;
+  font-weight: 600;
+  box-shadow: 0 2px 8px color-mix(in srgb, var(--accent) 35%, transparent);
+}
+.pt-btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover) !important;
+  border-color: var(--accent-hover) !important;
+  box-shadow: 0 3px 10px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+/* A disabled primary button must stay readable: the generic 50% opacity washed the label out against the faded
+   fill. Keep the text at full strength and show "disabled" with a desaturated fill and no glow instead. */
+.pt-btn-primary:disabled {
+  opacity: 1;
+  background: color-mix(in srgb, var(--accent) 78%, #808080) !important;
+  border-color: color-mix(in srgb, var(--accent) 78%, #808080) !important;
+  box-shadow: none;
+}
+
+/* Opt-in card surface (a raised panel distinct from the page background) — a soft shadow instead of just a
+   border reads as more "designed," used for the main content containers (lesson card, quiz/exercise cards,
+   the home page's profile list) rather than every bordered box in the app. */
+.pt-card {
+  background: var(--panel-background);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  box-shadow: var(--card-shadow);
+}
+
+/* A card that's also a clickable action (e.g. a profile row on the home page) — a slight lift + stronger
+   shadow on hover, the standard "this is interactive" affordance modern card UIs use instead of a plain
+   color change. */
+.pt-card-hover {
+  transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease;
+}
+.pt-card-hover:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--accent) 50%, var(--border-color));
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08), 0 14px 28px rgba(0, 0, 0, 0.12);
+}
+
+input,
+select {
+  outline: none;
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+/* The native arrow hugs the right edge; draw our own with proper spacing (a mid-grey that reads on both themes). */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 32px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8' fill='none' stroke='%238a8f98' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M1 1.5l5 5 5-5'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 11px center;
+  cursor: pointer;
+}
+input:focus,
+select:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+
+button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+@keyframes pt-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.pt-spinner-box {
+  color: var(--muted);
+}
+/* Inside a button the spinner and its label take the button's own text colour (a grey label on the accent fill
+   was barely readable). */
+button .pt-spinner-box {
+  color: inherit;
+}
+
+.pt-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: pt-spin 0.6s linear infinite;
+  vertical-align: -0.15em;
+}
+
+/* Typography for theory content (LessonContent / react-markdown) */
+.lesson-markdown {
+  font-size: 16px;
+  line-height: 1.65;
+  /* A long unbreakable fragment (e.g. inline code with no spaces in a review) would otherwise not wrap
+     and would push the parent flex container wider than the page instead of wrapping — see docs/DECISIONS.md. */
+  overflow-wrap: anywhere;
+  /* When this element is itself a direct child of a flex column (e.g. ExerciseBlock's instructions),
+     flex items default to min-width: auto (their max-content width) regardless of the container's own
+     min-width: 0 — that default alone would still let a long fragment push the flex item, and with it
+     the whole card, wider than the page. Harmless when this isn't a flex item. */
+  min-width: 0;
+}
+
+.chat-bubble {
+  font-size: 14px;
+}
+/* The chat drawer is narrow: the exercise's three action buttons are shrunk there so they stay on one line
+   (!important because the buttons carry inline padding/font-size). */
+.chat-bubble .exercise-actions {
+  gap: 5px !important;
+}
+.chat-bubble .exercise-actions button {
+  padding: 5px 8px !important;
+  font-size: 12px !important;
+  white-space: nowrap;
+}
+.chat-bubble .lesson-markdown {
+  font-size: 14px;
+}
+
+.lesson-markdown > *:first-child {
+  margin-top: 0;
+}
+.lesson-markdown > *:last-child {
+  margin-bottom: 0;
+}
+
+.lesson-markdown h1,
+.lesson-markdown h2,
+.lesson-markdown h3,
+.lesson-markdown h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  margin: 1.4em 0 0.6em;
+}
+.lesson-markdown h1 {
+  font-size: 1.5em;
+}
+.lesson-markdown h2 {
+  font-size: 1.3em;
+}
+.lesson-markdown h3 {
+  font-size: 1.1em;
+}
+.lesson-markdown h4 {
+  font-size: 1em;
+}
+
+.lesson-markdown p {
+  margin: 0 0 1em;
+}
+
+.lesson-markdown ul,
+.lesson-markdown ol {
+  margin: 0 0 1em;
+  padding-left: 1.5em;
+}
+.lesson-markdown li {
+  margin-bottom: 0.35em;
+}
+.lesson-markdown li > p {
+  margin-bottom: 0.35em;
+}
+
+.lesson-markdown strong {
+  font-weight: 700;
+}
+
+.lesson-markdown a {
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.lesson-markdown blockquote {
+  margin: 0 0 1em;
+  padding: 0.4em 1em;
+  border-left: 3px solid var(--border-color);
+  color: color-mix(in srgb, var(--foreground) 70%, transparent);
+}
+
+.lesson-markdown hr {
+  border: none;
+  border-top: 1px solid var(--border-color);
+  margin: 1.5em 0;
+}
+
+.lesson-markdown table {
+  border-collapse: collapse;
+  margin: 0 0 1em;
+  width: 100%;
+  font-size: 0.95em;
+}
+/* A table with many/wide columns can't always be squeezed into the page width even with overflow-wrap —
+   scroll it locally instead of letting it push the page wider. */
+.lesson-markdown .table-scroll {
+  overflow-x: auto;
+  margin: 0 0 1em;
+}
+.lesson-markdown .table-scroll table {
+  margin: 0;
+}
+.lesson-markdown th,
+.lesson-markdown td {
+  border: 1px solid var(--border-color);
+  padding: 6px 10px;
+  text-align: left;
+}
+.lesson-markdown th {
+  font-weight: 700;
+}
+
+/* Inline code */
+.lesson-markdown :not(pre) > code {
+  background: color-mix(in srgb, var(--foreground) 10%, transparent);
+  border-radius: 4px;
+  padding: 0.15em 0.4em;
+  font-size: 0.9em;
+  font-family: var(--font-geist-mono, monospace);
+}
+
+/* Code blocks: their own dark background regardless of the page theme — that's how the vast majority of
+   syntax highlighters work (including github-dark, used here for highlight.js). */
+.lesson-markdown pre {
+  background: #0d1117;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  box-shadow: var(--card-shadow);
+  padding: 14px 16px;
+  margin: 0 0 1em;
+  overflow-x: auto;
+  /* Code blocks already scroll horizontally (overflow-x: auto) — they don't need the parent's
+     overflow-wrap, otherwise long code lines would wrap character-by-character instead of scrolling. */
+  overflow-wrap: normal;
+}
+.lesson-markdown pre code.hljs {
+  background: transparent;
+  padding: 0;
+  font-size: 0.9em;
+  line-height: 1.55;
+  font-family: var(--font-geist-mono, monospace);
+}
+
+/* Buttons that float over the page need an opaque ground: the ordinary button colour is a faint tint, unreadable over
+   a dark code editor or console. */
+button.pt-floating {
+  background: linear-gradient(var(--btn-background), var(--btn-background)), var(--background);
+}
+
+button.pt-floating:hover:not(:disabled) {
+  background: linear-gradient(var(--btn-hover-background), var(--btn-hover-background)), var(--background);
+}

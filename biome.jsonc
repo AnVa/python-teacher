@@ -1,0 +1,68 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.6/schema.json",
+  // Respect .gitignore (.next, .venv, the extracted Python docs, data/ …).
+  "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
+  "files": {
+    // Source code only; Markdown, Excel and the docs archive are not formatted by this tool.
+    "includes": [
+      "app/**/*.{ts,tsx}",
+      "components/**/*.{ts,tsx}",
+      "hooks/**/*.ts",
+      "lib/**/*.ts",
+      "scripts/*.ts",
+      "instrumentation.ts",
+      "next.config.ts"
+    ]
+  },
+  // The code was already formatted this way (checked at 100/120/140: 140 changed the fewest lines); prompts and
+  // messages are long single strings, so a narrower width mostly adds noise.
+  "formatter": {
+    "enabled": true,
+    "indentStyle": "space",
+    "indentWidth": 2,
+    "lineWidth": 140,
+    "lineEnding": "lf"
+  },
+  "javascript": {
+    "formatter": {
+      "quoteStyle": "double",
+      "semicolons": "always",
+      "trailingCommas": "es5",
+      "arrowParentheses": "always"
+    }
+  },
+  "linter": {
+    "enabled": true,
+    // React and Next.js rule sets (hooks rules, next/image and friends).
+    "domains": { "next": "recommended", "react": "recommended" },
+    "rules": {
+      "recommended": true,
+      "correctness": {
+        "noUnusedImports": "error",
+        "noUnusedVariables": { "level": "warn", "options": { "ignoreRestSiblings": true } },
+        "useExhaustiveDependencies": "error",
+        "useHookAtTopLevel": "error"
+      },
+      "style": {
+        "useImportType": "error",
+        // Prompts and messages are built as multi-line concatenations on purpose (each line is one sentence).
+        "useTemplate": "off",
+        "noNonNullAssertion": "warn"
+      },
+      "suspicious": {
+        "noExplicitAny": "error",
+        // Lists here are append-only or fixed (chat messages, console lines, quiz options): index keys are stable.
+        "noArrayIndexKey": "off"
+      },
+      "complexity": {
+        // A guard against functions growing past what a person can hold in their head. 30 flags the handful that are
+        // genuinely branchy (see `npm run lint`); it is a warning, a prompt to split, not a build failure.
+        "noExcessiveCognitiveComplexity": { "level": "warn", "options": { "maxAllowedComplexity": 30 } }
+      }
+    }
+  },
+  "assist": {
+    "enabled": true,
+    "actions": { "source": { "organizeImports": "on" } }
+  }
+}
